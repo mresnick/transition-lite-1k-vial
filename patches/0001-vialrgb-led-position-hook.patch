@@ -1,0 +1,22 @@
+diff --git a/quantum/vialrgb.c b/quantum/vialrgb.c
+index 22ed9751..357c27c5 100644
+--- a/quantum/vialrgb.c
++++ b/quantum/vialrgb.c
+@@ -74,6 +74,9 @@ static void set_mode(uint16_t mode) {
+ }
+ 
+ #ifdef RGB_MATRIX_EFFECT_VIALRGB_DIRECT
++/* lets a keyboard report positions for LEDs that are not in its key matrix */
++__attribute__((weak)) void vialrgb_led_position_kb(uint16_t led, uint8_t *row_col) {}
++
+ static void get_matrix_pos_for_led(uint16_t led, uint8_t *output) {
+     /* reset initially so if we cannot locate the led, it's considered not part of kb matrix */
+     output[0] = output[1] = 0xFF;
+@@ -152,6 +155,7 @@ void vialrgb_get_value(uint8_t *data, uint8_t length) {
+         args[2] = g_led_config.flags[led];
+         // position in keyboard matrix (if it's keyboard LED, otherwise 0xFF)
+         get_matrix_pos_for_led(led, &args[3]);
++        vialrgb_led_position_kb(led, &args[3]);
+         break;
+     }
+ #endif
